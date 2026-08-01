@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="light" data-color="pink">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ідеальне побачення ❤️</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        /* ================= 1. ЗМІННІ ТЕМ ТА КОЛЬОРІВ ================= */
+        :root[data-theme="light"][data-color="pink"] {
+            --bg-grad-1: #ffe6f0; --bg-grad-2: #fff0f5;
+            --primary: #ff4d79; --primary-hover: #ff758c;
+            --card-bg: #fff; --card-border: #ffe6f0;
+            --text-main: #333; --text-light: #777;
+            --menu-bg: #fff; --input-bg: #fff;
+            --shadow: rgba(255, 182, 193, 0.4);
+        }
+        :root[data-theme="light"][data-color="purple"] {
+            --bg-grad-1: #e6e6fa; --bg-grad-2: #f8f8ff;
+            --primary: #9370db; --primary-hover: #ab82ff;
+            --card-bg: #fff; --card-border: #e6e6fa;
+            --text-main: #333; --text-light: #777;
+            --menu-bg: #fff; --input-bg: #fff;
+            --shadow: rgba(147, 112, 219, 0.4);
+        }
+        :root[data-theme="dark"] {
+            --bg-grad-1: #1a1a2e; --bg-grad-2: #16213e;
+            --primary: #ff4d79; --primary-hover: #ff758c;
+            --card-bg: #0f3460; --card-border: #e94560;
+            --text-main: #f1f1f1; --text-light: #aaa;
+            --menu-bg: #1a1a2e; --input-bg: #16213e;
+            --shadow: rgba(0, 0, 0, 0.5);
+        }
+
+        /* ================= 2. БАЗОВІ СТИЛІ ТА ЛЕЙАУТ ================= */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Nunito', sans-serif; -webkit-tap-highlight-color: transparent; transition: background-color 0.3s, color 0.3s; }
+        body { background: linear-gradient(135deg, var(--bg-grad-1) 0%, var(--bg-grad-2) 100%); color: var(--text-main); min-height: 100vh; display: flex; justify-content: center; align-items: center; overflow: hidden; }
+
+        .bg-shapes { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: hidden; }
+        .shape { position: absolute; font-size: 24px; animation: floatUp linear infinite; opacity: 0.5; }
+        @keyframes floatUp { 0% { transform: translateY(100vh) rotate(0deg); opacity: 0; } 10% { opacity: 0.7; } 90% { opacity: 0.7; } 100% { transform: translateY(-20vh) rotate(360deg); opacity: 0; } }
+
+        .app-container { width: 100%; max-width: 480px; height: 100vh; position: relative; background: var(--menu-bg); backdrop-filter: blur(10px); box-shadow: 0 10px 30px var(--shadow); overflow: hidden; z-index: 1; display: flex; flex-direction: column; }
+
+        .screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; padding: 70px 20px 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.5s ease, transform 0.5s ease; transform: scale(0.95); overflow-y: auto; z-index: 5; background: var(--menu-bg); }
+        .screen.active { opacity: 1; pointer-events: auto; transform: scale(1); }
+        .align-top { justify-content: flex-start; }
+
+        /* ================= 3. ТИПОГРАФІКА ТА КНОПКИ ================= */
+        h1, h2, h3 { text-align: center; color: var(--primary); margin-bottom: 15px; font-weight: 800; }
+        p.subtitle { text-align: center; color: var(--text-light); margin-bottom: 25px; font-size: 0.95rem; line-height: 1.4; }
+
+        .btn { border: none; border-radius: 30px; padding: 15px 30px; font-size: 1.1rem; font-weight: 800; cursor: pointer; transition: all 0.2s; outline: none; display: inline-flex; justify-content: center; align-items: center; text-align: center; width: 100%; margin-top: 15px; }
+        .btn-primary { background: linear-gradient(45deg, var(--primary), var(--primary-hover)); color: white; box-shadow: 0 5px 15px var(--shadow); }
+        .btn-primary:active { transform: scale(0.95); }
+        .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+
+        /* ================= 4. ЕЛЕМЕНТИ ФОРМ ================= */
+        .input-group, .category { width: 100%; margin-bottom: 20px; }
+        .input-group label, .category h3 { display: block; margin-bottom: 8px; color: var(--primary); font-weight: 800; font-size: 1.1rem; text-align: left; padding-left: 5px; }
+        .input-group input, .input-group select { width: 100%; padding: 15px; border: 2px solid var(--card-border); border-radius: 15px; font-size: 1.1rem; outline: none; background: var(--input-bg); color: var(--text-main); font-weight: 600; transition: border-color 0.3s; }
+        .input-group input:focus, .input-group select:focus { border-color: var(--primary); }
+
+        .cards-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+        .card { background: var(--card-bg); border: 2px solid var(--card-border); border-radius: 15px; padding: 15px 10px; text-align: center; cursor: pointer; transition: all 0.2s; font-weight: 700; color: var(--text-main); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 80px; }
+        .card:active { transform: scale(0.95); }
+        .card.selected { border-color: var(--primary); background: var(--bg-grad-1); box-shadow: 0 5px 15px var(--shadow); color: var(--primary); }
+        .custom-input { width: 100%; padding: 12px; border: 2px dashed var(--primary); border-radius: 15px; font-size: 1rem; outline: none; background: var(--input-bg); color: var(--text-main); }
+
+        /* ================= 5. АНІМАЦІЇ ТА СПЕЦІАЛЬНІ БЛОКИ ================= */
+        .bunny-img { font-size: 90px; margin: 10px 0; animation: bounce 2s infinite; filter: drop-shadow(0 10px 10px rgba(0,0,0,0.1)); }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        
+        .buttons-container { display: flex; justify-content: center; align-items: center; gap: 20px; margin-top: 30px; width: 100%; height: 60px; }
+        .btn-yes { background: var(--primary); color: white; font-size: 1.5rem; width: 140px; height: 60px; animation: pulse 1.5s infinite; z-index: 2; margin-top: 0; }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 var(--shadow); } 70% { box-shadow: 0 0 0 20px rgba(255, 77, 121, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 77, 121, 0); } }
+        .btn-no { background: #e0e0e0; color: #666; width: 100px; height: 60px; z-index: 9999; transition: left 0.2s ease-out, top 0.2s ease-out; margin-top: 0; }
+
+        .link-box { background: var(--input-bg); border: 2px solid var(--card-border); padding: 15px; border-radius: 10px; word-break: break-all; font-size: 0.9rem; color: var(--text-main); margin: 20px 0; text-align: center; user-select: all; }
+
+        /* ================= 6. БІЧНЕ МЕНЮ ТА ПЛЕЄР ================= */
+        .top-controls { position: absolute; top: 15px; left: 15px; right: 15px; display: flex; justify-content: space-between; z-index: 100; pointer-events: none; }
+        .control-btn { pointer-events: auto; font-size: 1.5rem; background: var(--card-bg); border: 2px solid var(--card-border); color: var(--primary); cursor: pointer; width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px var(--shadow); transition: transform 0.2s; }
+        .control-btn:active { transform: scale(0.9); }
+        
+        .side-menu { position: fixed; top: 0; left: -100%; width: 300px; height: 100vh; background: var(--menu-bg); z-index: 1000; box-shadow: 5px 0 20px rgba(0,0,0,0.2); transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1); padding: 30px 20px; display: flex; flex-direction: column; overflow-y: auto; }
+        .side-menu.open { left: 0; }
+        .menu-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5); z-index: 999; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+        .menu-overlay.open { opacity: 1; pointer-events: auto; }
+        
+        .timeline { margin-top: 20px; border-left: 3px solid var(--card-border); padding-left: 15px; }
+        .timeline-item { position: relative; margin-bottom: 25px; cursor: pointer; transition: opacity 0.2s; }
+        .timeline-item:hover { opacity: 0.7; }
+        .timeline-item::before { content: '❤️'; position: absolute; left: -24px; top: 0; font-size: 12px; background: var(--menu-bg); padding: 2px; border-radius: 50%; }
+        .timeline-date { font-size: 0.8rem; color: var(--text-light); font-weight: 700; margin-bottom: 3px; display: block; }
+        .timeline-title { font-size: 1rem; color: var(--text-main); font-weight: 800; }
+
+        /* ================= 7. МІНІ-ГРА (CANVAS) ================= */
+        #game-container { width: 100%; height: 300px; background: var(--input-bg); border-radius: 20px; border: 3px solid var(--card-border); position: relative; overflow: hidden; margin-bottom: 20px; }
+        #catch-canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+        .game-score { position: absolute; top: 10px; right: 15px; font-weight: 900; color: var(--primary); font-size: 1.2rem; background: rgba(255,255,255,0.8); padding: 5px 15px; border-radius: 20px; }
+        
+        /* ================= 8. VIP КВИТОК ================= */
+        .ticket-perspective { perspective: 1000px; width: 100%; margin-top: 20px; }
+        .ticket-wrapper { width: 100%; background: linear-gradient(135deg, #1a0b12 0%, #0a0004 100%); border: 1px solid rgba(255, 215, 0, 0.3); border-radius: 20px; padding: 25px; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 0 0 2px #ffd700; transform-style: preserve-3d; transition: transform 0.1s; color: white; }
+        .ticket-wrapper::after { content: ''; position: absolute; top: 10px; left: 10px; right: 10px; bottom: 10px; border: 1px dashed rgba(255, 215, 0, 0.4); border-radius: 12px; pointer-events: none; transform: translateZ(20px); }
+        .ticket-header { text-align: center; padding-bottom: 15px; border-bottom: 1px solid rgba(255, 215, 0, 0.2); margin-bottom: 20px; transform: translateZ(30px); }
+        .ticket-title { color: #ffd700; font-size: 1.4rem; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; text-shadow: 0 0 15px rgba(255, 215, 0, 0.6); margin-bottom: 0; }
+        .ticket-subtitle { color: #ff4d79; font-size: 0.8rem; letter-spacing: 3px; margin-top: 5px; text-transform: uppercase; }
+        .ticket-info { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; transform: translateZ(25px); }
+        .info-block span { display: block; font-size: 0.7rem; color: #aaa; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; }
+        .info-block strong { font-size: 1.1rem; color: #fff; }
+        .program-section { background: rgba(255, 77, 121, 0.1); padding: 15px; border-radius: 12px; margin-bottom: 20px; border: 1px solid rgba(255, 77, 121, 0.2); transform: translateZ(40px); }
+        .program-title { font-size: 0.8rem; color: #ffd700; text-align: center; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+        .badges { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+        .badge { background: linear-gradient(45deg, rgba(255,77,121,0.3), rgba(255,77,121,0.1)); padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; border: 1px solid rgba(255, 77, 121, 0.5); color: #fff; }
+        .ticket-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255, 215, 0, 0.2); padding-top: 15px; transform: translateZ(20px); }
+        .barcode { height: 35px; width: 70%; background: repeating-linear-gradient(90deg, #fff, #fff 2px, transparent 2px, transparent 4px, #fff 4px, #fff 6px, transparent 6px, transparent 10px); opacity: 0.8; }
+        .fine-print { text-align: center; font-size: 0.65rem; color: #888; margin-top: 15px; font-style: italic; transform: translateZ(10px); }
+        
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--card-border); border-radius: 5px; }
+    </style>
+</head>
+<body>
+
+<!-- Аудіо плеєр (прихований) -->
+<audio id="bg-music" loop>
+    <!-- Використовуємо безкоштовний lofi трек для фону -->
+    <source src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3" type="audio/mpeg">
+</audio>
+
+<div class="bg-shapes" id="bg-shapes"></div>
+
+<!-- Елементи керування поверх екранів -->
+<div class="top-controls">
+    <button class="control-btn" onclick="toggleMenu()" title="Меню">☰</button>
+    <button class="control-btn" id="music-btn" onclick="toggleMusic()" title="Музика">🔇</button>
+</div>
+
+<!-- Бічне меню -->
+<div class="menu-overlay" id="menuOverlay" onclick="toggleMenu()"></div>
+<div class="side-menu" id="sideMenu">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2 style="margin: 0;">Налаштування</h2>
+        <button class="control-btn" style="width: 35px; height: 35px; font-size: 1rem;" onclick="toggleMenu()">✖</button>
+    </div>
+    
+    <div class="category">
+        <h3>Тема:</h3>
+        <div class="cards-grid">
+            <div class="card" onclick="setTheme('light', 'pink')">🌸 Рожева</div>
+            <div class="card" onclick="setTheme('light', 'purple')">🔮 Лаванда</div>
+            <div class="card" style="grid-column: span 2;" onclick="setTheme('dark', 'pink')">🌙 Темна тема</div>
+        </div>
+    </div>
+
+    <div style="margin-top: 20px; flex-grow: 1;">
+        <h3>Архів побачень 📖</h3>
+        <p style="font-size: 0.8rem; color: var(--text-light); text-align: center;">(Зберігається у твоєму браузері)</p>
+        <div class="timeline" id="history-timeline">
+            <!-- Генерується через JS -->
+        </div>
+        <button class="btn btn-outline" style="padding: 10px; font-size: 0.9rem;" onclick="clearHistory()">Очистити історию</button>
+    </div>
+</div>
+
+<!-- ГОЛОВНИЙ КОНТЕЙНЕР ДОДАТКУ -->
+<div class="app-container" id="app-container">
+
+    <!-- ================= РЕЖИМ КОНСТРУКТОРА ================= -->
+    <section id="screen-setup" class="screen align-top active">
+        <div class="bunny-img" style="font-size: 60px;">💌</div>
+        <h2>Організатор побачень</h2>
+        <p class="subtitle">Створи унікальне запрошення з інтерактивом</p>
+        
+        <div class="input-group">
+            <label>Твоє ім'я (Організатор):</label>
+            <input type="text" id="input-sender" placeholder="Хто запрошує?">
+        </div>
+        <div class="input-group">
+            <label>Ім'я половинки:</label>
+            <input type="text" id="input-receiver" placeholder="Кого запрошуєш?">
+        </div>
+        <div class="input-group">
+            <label>Секретне слово (Пароль):</label>
+            <input type="text" id="input-password" placeholder="Залиш пустим, якщо не треба">
+            <small style="color: var(--text-light); font-size: 0.75rem;">Дівчина має ввести це слово, щоб зайти.</small>
+        </div>
+
+        <button class="btn btn-primary" onclick="generateInteractiveLink()">Згенерувати лінку 🔗</button>
+        <button class="btn btn-outline" onclick="goToSurpriseBuilder()">Просто створити квиток 🎟️</button>
+    </section>
+
+    <section id="screen-link" class="screen">
+        <h2>Магія готова! ✨</h2>
+        <p class="subtitle">Ось твоє унікальне посилання. Відправ його своїй половинці!</p>
+        <div class="link-box" id="generated-link"></div>
+        <button class="btn btn-primary" onclick="copyLink()">📋 Скопіювати</button>
+        <button class="btn btn-outline" onclick="location.reload()">Створити ще</button>
+    </section>
+
+    <!-- Створення швидкого квитка -->
+    <section id="screen-surprise-builder" class="screen align-top">
+        <h2>Експрес-квиток 🎁</h2>
+        
+        <div class="input-group">
+            <label>Коли:</label>
+            <input type="datetime-local" id="surp-datetime">
+        </div>
+        <div class="input-group">
+            <label>Вайб / Дрес-код:</label>
+            <select id="surp-vibe">
+                <option value="Ресторан / Сукня 👗">Ресторан / Сукня 👗</option>
+                <option value="Прогулянка / Кежуал 👟">Прогулянка / Кежуал 👟</option>
+                <option value="Екстрім / Спортивний 🎢">Екстрім / Спортивний 🎢</option>
+                <option value="Сюрприз 🤫">Сюрприз 🤫</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label>Особливий коментар:</label>
+            <input type="text" id="surp-comment" placeholder="Наприклад: Беру каву на себе!">
+        </div>
+        <button class="btn btn-primary" onclick="buildSurpriseTicket()">Генерувати ❤️</button>
+    </section>
+
+
+    <!-- ================= РЕЖИМ ІНТЕРАКТИВУ (ДЛЯ ДІВЧИНИ) ================= -->
+    
+    <!-- Екран Пароля -->
+    <section id="screen-password" class="screen">
+        <h2>Секретний вхід 🔐</h2>
+        <p class="subtitle">Введіть секретне слово від організатора, щоб побачити запрошення.</p>
+        <div class="input-group">
+            <input type="password" id="check-password" placeholder="Пароль...">
+        </div>
+        <button class="btn btn-primary" onclick="verifyPassword()">Увійти ✨</button>
+        <p id="password-error" style="color: red; display: none; font-size: 0.9rem; margin-top: 10px;">Неправильне слово 🥺</p>
+    </section>
+
+    <!-- Крок 1: Головне питання -->
+    <section id="screen-1" class="screen">
+        <h2 id="greeting-text">Привіт! ✨</h2>
+        <div class="bunny-img">🐰💕</div>
+        <h2>Підеш зі мною на побачення? 🥺</h2>
+        <div class="buttons-container">
+            <button class="btn btn-yes" id="btn-yes">Так</button>
+            <button class="btn btn-no" id="btn-no">Ні</button>
+        </div>
+    </section>
+
+    <!-- Крок 2: Дата -->
+    <section id="screen-2" class="screen align-top">
+        <div class="bunny-img" style="font-size: 60px; animation: none;">🥰</div>
+        <h2>Коли зустрінемось?</h2>
+        <div class="input-group">
+            <label>День:</label><input type="date" id="date-input">
+        </div>
+        <div class="input-group">
+            <label>Час:</label><input type="time" id="time-input">
+        </div>
+        <button class="btn btn-primary" onclick="nextStep('screen-2', 'screen-vibe')">Далі ✨</button>
+    </section>
+
+    <!-- Крок 3: Вайб -->
+    <section id="screen-vibe" class="screen align-top">
+        <h2>Який настрій? 💫</h2>
+        <div class="category">
+            <div class="cards-grid">
+                <div class="card vibe-card">Спокійний ☕</div>
+                <div class="card vibe-card">Творчий 🎨</div>
+                <div class="card vibe-card">Екстрім 🎢</div>
+                <div class="card vibe-card">Романтика 🍷</div>
+            </div>
+        </div>
+        <button class="btn btn-primary" onclick="nextStep('screen-vibe', 'screen-food')">Далі 🏃‍♀️</button>
+    </section>
+
+    <!-- Крок 4: Їжа -->
+    <section id="screen-food" class="screen align-top">
+        <h2>Що будемо їсти? 😋</h2>
+        <div class="category">
+            <div class="cards-grid">
+                <div class="card item-card">Суші 🍣</div>
+                <div class="card item-card">Бургери 🍔</div>
+                <div class="card item-card">Піца 🍕</div>
+                <div class="card item-card">Солоденьке 🍰</div>
+            </div>
+            <input type="text" class="custom-input" id="custom-food" placeholder="Або напиши свій варіант...">
+        </div>
+        <button class="btn btn-primary" onclick="nextStep('screen-food', 'screen-game')">Далі 🎮</button>
+    </section>
+
+    <!-- Крок 5: Міні-гра (Canvas) -->
+    <section id="screen-game" class="screen align-top">
+        <h2>Доведи свої почуття! 🏹</h2>
+        <p class="subtitle">Спіймай 10 сердець, щоб розблокувати квиток.</p>
+        <div id="game-container">
+            <div class="game-score">Очки: <span id="score-val">0</span>/10</div>
+            <canvas id="catch-canvas"></canvas>
+        </div>
+        <button class="btn btn-primary" id="btn-win" style="display:none;" onclick="buildInteractiveTicket()">Забрати квиток 🎟️</button>
+        <button class="btn btn-outline" id="btn-start-game" onclick="startGame()">▶️ Почати гру</button>
+    </section>
+
+
+    <!-- ================= ФІНАЛ: КВИТОК ================= -->
+    <section id="screen-ticket" class="screen align-top" style="padding-top: 50px;">
+        <div class="ticket-perspective">
+            <div class="ticket-wrapper" id="ticket-container">
+                <div class="ticket-header">
+                    <div class="ticket-subtitle">VIP Запрошення</div>
+                    <div class="ticket-title">Квиток на побачення</div>
+                </div>
+
+                <div class="ticket-info">
+                    <div class="info-block">
+                        <span>Кому</span>
+                        <strong id="ticket-to">Особливій 👑</strong>
+                    </div>
+                    <div class="info-block" style="text-align: right;">
+                        <span>Від кого</span>
+                        <strong id="ticket-from">Організатор</strong>
+                    </div>
+                    <div class="info-block">
+                        <span>Дата</span>
+                        <strong id="ticket-date">--.--.----</strong>
+                    </div>
+                    <div class="info-block" style="text-align: right;">
+                        <span>Час</span>
+                        <strong id="ticket-time">--:--</strong>
+                    </div>
+                </div>
+
+                <div class="program-section">
+                    <div class="program-title">Програма вечора</div>
+                    <div class="badges" id="ticket-programs"></div>
+                </div>
+
+                <div class="ticket-footer">
+                    <div class="barcode"></div>
+                    <div style="font-size: 1.5rem;">💌</div>
+                </div>
+
+                <div class="fine-print">
+                    * Поверненню не підлягає. Обіймашки обов'язкові!
+                </div>
+            </div>
+        </div>
+
+        <button class="btn btn-save" id="btn-save-ticket" onclick="saveTicket()">📸 Зберегти квиток</button>
+        <button class="btn btn-outline" style="border-color: #ffd700; color: #ffd700;" onclick="location.href = location.pathname">Головна</button>
+    </section>
+
+</div>
+
+<script>
+    // ================= 1. ГЕНЕРАЦІЯ ФОНУ =================
+    const bgShapes = document.getElementById('bg-shapes');
+    const shapeEmojis = ['💖', '✨', '🌸', '🐰', '🥂', '🎨'];
+    for(let i=0; i<20; i++) {
+        let s = document.createElement('div');
+        s.className = 'shape';
+        s.innerText = shapeEmojis[Math.floor(Math.random() * shapeEmojis.length)];
+        s.style.left = Math.random() * 100 + 'vw';
+        s.style.animationDuration = (Math.random() * 10 + 10) + 's';
+        s.style.animationDelay = (Math.random() * 5) + 's';
+        bgShapes.appendChild(s);
+    }
+
+    // ================= 2. МУЗИКА ТА ТЕМИ =================
+    const audio = document.getElementById('bg-music');
+    const musicBtn = document.getElementById('music-btn');
+    let isPlaying = false;
+
+    function toggleMusic() {
+        if(isPlaying) { audio.pause(); musicBtn.textContent = '🔇'; } 
+        else { audio.play().catch(e => console.log("Браузер блокує автовідтворення")); musicBtn.textContent = '🔊'; }
+        isPlaying = !isPlaying;
+    }
+
+    function setTheme(theme, color) {
+        document.documentElement.setAttribute('data-theme', theme);
+        if(color) document.documentElement.setAttribute('data-color', color);
+        localStorage.setItem('app_theme', theme);
+        localStorage.setItem('app_color', color);
+    }
+    
+    // Завантаження збереженої теми
+    if(localStorage.getItem('app_theme')) {
+        setTheme(localStorage.getItem('app_theme'), localStorage.getItem('app_color'));
+    }
+
+    function toggleMenu() {
+        document.getElementById('sideMenu').classList.toggle('open');
+        document.getElementById('menuOverlay').classList.toggle('open');
+        renderHistory();
+    }
+
+    // ================= 3. ЛОКАЛЬНЕ СХОВИЩЕ (ІСТОРІЯ) =================
+    function saveToHistory(eventData) {
+        let history = JSON.parse(localStorage.getItem('date_history')) || [];
+        history.push({ date: new Date().toLocaleDateString('uk-UA'), details: eventData });
+        localStorage.setItem('date_history', JSON.stringify(history));
+    }
+
+    function renderHistory() {
+        const history = JSON.parse(localStorage.getItem('date_history')) || [];
+        const container = document.getElementById('history-timeline');
+        container.innerHTML = '';
+        if(history.length === 0) {
+            container.innerHTML = '<p style="text-align:center; color:#aaa; font-size:0.9rem;">Поки пусто. Створіть свій перший квиток!</p>';
+            return;
+        }
+        history.reverse().forEach((item, index) => {
+            container.innerHTML += `
+                <div class="timeline-item">
+                    <span class="timeline-date">${item.date}</span>
+                    <span class="timeline-title">Побачення #${history.length - index} 💖</span>
+                    <p style="font-size:0.8rem; color:var(--text-light); margin-top:5px;">${item.details}</p>
+                </div>
+            `;
+        });
+    }
+
+    function clearHistory() {
+        if(confirm("Точно видалити всю історію? 🥺")) {
+            localStorage.removeItem('date_history');
+            renderHistory();
+        }
+    }
+
+    // ================= 4. НАВІГАЦІЯ ТА URL ПАРАМЕТРИ =================
+    function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => { s.classList.remove('active'); s.style.display = 'none'; });
+        const screen = document.getElementById(id);
+        screen.style.display = 'flex';
+        setTimeout(() => screen.classList.add('active'), 50);
+    }
+    function nextStep(hideId, showId) { showScreen(showId); }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const invitee = urlParams.get('to');
+    const inviter = urlParams.get('from');
+    const expectedPass = urlParams.get('key'); // Хешований пароль (Base64)
+
+    if (invitee && inviter) {
+        document.getElementById('greeting-text').textContent = `Привіт, ${invitee}! ✨`;
+        document.getElementById('ticket-to').textContent = invitee;
+        document.getElementById('ticket-from').textContent = inviter;
+        
+        if (expectedPass) { showScreen('screen-password'); } 
+        else { showScreen('screen-1'); }
+    } else {
+        showScreen('screen-setup');
+    }
+
+    // ================= 5. КОНСТРУКТОР ТА ПАРОЛЬ =================
+    function generateInteractiveLink() {
+        const to = document.getElementById('input-receiver').value || 'Красуня';
+        const from = document.getElementById('input-sender').value || 'Організатор';
+        const pass = document.getElementById('input-password').value.trim();
+        
+        let link = `${window.location.origin}${window.location.pathname}?to=${encodeURIComponent(to)}&from=${encodeURIComponent(from)}`;
+        if(pass) link += `&key=${btoa(encodeURIComponent(pass))}`; // Просте кодування для URL
+        
+        document.getElementById('generated-link').textContent = link;
+        showScreen('screen-link');
+    }
+
+    function copyLink() {
+        navigator.clipboard.writeText(document.getElementById('generated-link').textContent);
+        alert('Посилання скопійовано! ✅');
+    }
+
+    function goToSurpriseBuilder() {
+        document.getElementById('ticket-to').textContent = document.getElementById('input-receiver').value || 'Особливій';
+        document.getElementById('ticket-from').textContent = document.getElementById('input-sender').value || 'Організатор';
+        showScreen('screen-surprise-builder');
+    }
+
+    function verifyPassword() {
+        const entered = document.getElementById('check-password').value.trim();
+        const expected = decodeURIComponent(atob(expectedPass));
+        if (entered.toLowerCase() === expected.toLowerCase()) {
+            showScreen('screen-1');
+        } else {
+            document.getElementById('password-error').style.display = 'block';
+        }
+    }
+
+    // ================= 6. ІНТЕРАКТИВ (КНОПКА НІ ТА ВЕБ-ЛОГІКА) =================
+    const btnNo = document.getElementById('btn-no');
+    const btnYes = document.getElementById('btn-yes');
+
+    function moveNoButton(e) {
+        e.preventDefault(); 
+        const container = document.getElementById('app-container');
+        const rect = container.getBoundingClientRect();
+        btnNo.style.position = 'absolute';
+        
+        const maxX = rect.width - btnNo.offsetWidth - 20;
+        const maxY = rect.height - btnNo.offsetHeight - 20;
+        
+        const x = Math.max(20, Math.floor(Math.random() * maxX));
+        const y = Math.max(20, Math.floor(Math.random() * maxY));
+        
+        btnNo.style.left = `${x}px`;
+        btnNo.style.top = `${y}px`;
+    }
+
+    btnNo.addEventListener('mouseover', moveNoButton);
+    btnNo.addEventListener('touchstart', moveNoButton, { passive: false });
+    btnNo.addEventListener('click', moveNoButton);
+
+    btnYes.addEventListener('click', () => {
+        btnYes.style.width = '100%'; btnYes.style.borderRadius = '50px'; btnYes.style.transform = 'scale(1.2)'; btnYes.innerHTML = 'УРА! ❤️❤️❤️'; 
+        btnNo.style.display = 'none';
+        
+        var duration = 2500; var end = Date.now() + duration;
+        (function frame() {
+            confetti({ particleCount: 7, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#ff4d79', '#ffb6c1'] });
+            confetti({ particleCount: 7, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#ff4d79', '#ffb6c1'] });
+            if (Date.now() < end) requestAnimationFrame(frame);
+        }());
+        
+        setTimeout(() => showScreen('screen-2'), 3000);
+    });
+
+    document.querySelectorAll('.card').forEach(card => {
+        card.addEventListener('click', function() {
+            if (this.classList.contains('vibe-card')) document.querySelectorAll('.vibe-card').forEach(c => c.classList.remove('selected'));
+            this.classList.toggle('selected');
+        });
+    });
+
+    // ================= 7. МІНІ-ГРА (CANVAS CATCHER) =================
+    const canvas = document.getElementById('catch-canvas');
+    const ctx = canvas.getContext('2d');
+    let gameScore = 0;
+    let hearts = [];
+    let gameInterval;
+    let isPlayingGame = false;
+
+    function initCanvas() {
+        canvas.width = canvas.parentElement.clientWidth;
+        canvas.height = canvas.parentElement.clientHeight;
+    }
+    window.addEventListener('resize', initCanvas);
+
+    class Heart {
+        constructor() {
+            this.r = Math.random() * 15 + 15; // розмір
+            this.x = Math.random() * (canvas.width - this.r*2) + this.r;
+            this.y = canvas.height + this.r;
+            this.speed = Math.random() * 2 + 1;
+            this.color = ['#ff4d79', '#ff758c', '#ffb6c1'][Math.floor(Math.random()*3)];
+        }
+        draw() {
+            ctx.save();
+            ctx.translate(this.x, this.y);
+            ctx.fillStyle = this.color;
+            ctx.beginPath();
+            ctx.moveTo(0, this.r / 4);
+            ctx.quadraticCurveTo(0, 0, this.r / 2, 0);
+            ctx.quadraticCurveTo(this.r, 0, this.r, this.r / 2.5);
+            ctx.quadraticCurveTo(this.r, this.r, 0, this.r * 1.5);
+            ctx.quadraticCurveTo(-this.r, this.r, -this.r, this.r / 2.5);
+            ctx.quadraticCurveTo(-this.r, 0, -this.r / 2, 0);
+            ctx.quadraticCurveTo(0, 0, 0, this.r / 4);
+            ctx.fill();
+            ctx.restore();
+        }
+        update() { this.y -= this.speed; }
+    }
+
+    function startGame() {
+        document.getElementById('btn-start-game').style.display = 'none';
+        initCanvas();
+        gameScore = 0;
+        hearts = [];
+        document.getElementById('score-val').textContent = gameScore;
+        isPlayingGame = true;
+
+        gameInterval = setInterval(() => {
+            if(Math.random() < 0.05) hearts.push(new Heart());
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            for (let i = hearts.length - 1; i >= 0; i--) {
+                hearts[i].update();
+                hearts[i].draw();
+                if (hearts[i].y < -50) hearts.splice(i, 1); // Видаляємо ті, що вилетіли
+            }
+        }, 1000/60);
+    }
+
+    canvas.addEventListener('mousedown', catchHeart);
+    canvas.addEventListener('touchstart', (e) => { e.preventDefault(); catchHeart(e.touches[0]); }, {passive:false});
+
+    function catchHeart(e) {
+        if(!isPlayingGame) return;
+        const rect = canvas.getBoundingClientRect();
+        const mouseX = e.clientX - rect.left;
+        const mouseY = e.clientY - rect.top;
+
+        for (let i = hearts.length - 1; i >= 0; i--) {
+            let dx = mouseX - hearts[i].x;
+            let dy = mouseY - hearts[i].y;
+            if (Math.sqrt(dx*dx + dy*dy) < hearts[i].r * 1.5) {
+                hearts.splice(i, 1);
+                gameScore++;
+                document.getElementById('score-val').textContent = gameScore;
+                
+                // Ефект при кліку
+                confetti({ particleCount: 15, spread: 30, origin: { x: e.clientX/window.innerWidth, y: e.clientY/window.innerHeight }, colors: ['#ff4d79'] });
+
+                if(gameScore >= 10) winGame();
+                break;
+            }
+        }
+    }
+
+    function winGame() {
+        isPlayingGame = false;
+        clearInterval(gameInterval);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#ff4d79';
+        ctx.font = 'bold 24px Nunito';
+        ctx.textAlign = 'center';
+        ctx.fillText('ТИ ВПОРАЛАСЬ! ❤️', canvas.width/2, canvas.height/2);
+        
+        document.getElementById('btn-win').style.display = 'block';
+    }
+
+    // ================= 8. ГЕНЕРАЦІЯ КВИТКІВ =================
+    function buildInteractiveTicket() {
+        const dateVal = document.getElementById('date-input').value;
+        const timeVal = document.getElementById('time-input').value;
+        const ticketDate = document.getElementById('ticket-date');
+        const ticketTime = document.getElementById('ticket-time');
+        
+        if (dateVal && timeVal) {
+            ticketDate.textContent = new Date(dateVal).toLocaleDateString('uk-UA');
+            ticketTime.textContent = timeVal;
+        }
+
+        const prog = document.getElementById('ticket-programs');
+        prog.innerHTML = '';
+        
+        let vibe = document.querySelector('.vibe-card.selected');
+        if(vibe) prog.innerHTML += `<div class="badge">Вайб: ${vibe.innerText}</div>`;
+
+        document.querySelectorAll('.item-card.selected').forEach(card => {
+            prog.innerHTML += `<div class="badge">${card.textContent}</div>`;
+        });
+        
+        const customFood = document.getElementById('custom-food').value.trim();
+        if(customFood) prog.innerHTML += `<div class="badge">${customFood}</div>`;
+
+        if(prog.innerHTML === '') prog.innerHTML = '<div class="badge">Повний сюрприз 🤫</div>';
+
+        // Зберігаємо в історію
+        saveToHistory(`Зустріч: ${ticketDate.textContent} о ${ticketTime.textContent}. Організатор: ${document.getElementById('ticket-from').textContent}`);
+
+        showScreen('screen-ticket');
+    }
+
+    function buildSurpriseTicket() {
+        const dt = document.getElementById('surp-datetime').value;
+        if(dt) {
+            const d = new Date(dt);
+            document.getElementById('ticket-date').textContent = d.toLocaleDateString('uk-UA');
+            document.getElementById('ticket-time').textContent = d.toLocaleTimeString('uk-UA', {hour: '2-digit', minute:'2-digit'});
+        }
+
+        const prog = document.getElementById('ticket-programs');
+        prog.innerHTML = '';
+        
+        const vibe = document.getElementById('surp-vibe').value;
+        const comment = document.getElementById('surp-comment').value;
+
+        if(vibe) prog.innerHTML += `<div class="badge">${vibe}</div>`;
+        if(comment) prog.innerHTML += `<div class="badge">${comment}</div>`;
+
+        saveToHistory(`Сюрприз на ${document.getElementById('ticket-date').textContent}`);
+
+        showScreen('screen-ticket');
+    }
+
+    // ================= 9. ЗБЕРЕЖЕННЯ ЗОБРАЖЕННЯ ТА 3D =================
+    const ticketWrapper = document.getElementById('ticket-container');
+    const ticketScreen = document.getElementById('screen-ticket');
+    
+    ticketScreen.addEventListener('mousemove', (e) => {
+        const xAxis = (window.innerWidth / 2 - e.pageX) / 20;
+        const yAxis = (window.innerHeight / 2 - e.pageY) / 20;
+        ticketWrapper.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+    });
+    ticketScreen.addEventListener('mouseleave', () => ticketWrapper.style.transform = `rotateY(0deg) rotateX(0deg)`);
+
+    function saveTicket() {
+        const saveBtn = document.getElementById('btn-save-ticket');
+        const originalText = saveBtn.textContent;
+        saveBtn.textContent = '⏳ Зберігаємо...';
+        
+        ticketWrapper.style.transform = 'none'; // Вимикаємо 3D для рендеру
+        
+        setTimeout(() => {
+            html2canvas(ticketWrapper, { scale: 3, backgroundColor: '#0a0a0a', logging: false }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'VIP_Date.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                saveBtn.textContent = '✅ Готово!';
+                setTimeout(() => saveBtn.textContent = originalText, 3000);
+            });
+        }, 300);
+    }
+</script>
+</body>
+</html>
